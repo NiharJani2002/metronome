@@ -1,0 +1,14 @@
+[options]
+mode prove
+depth 4
+
+[engines]
+smtbmc z3
+
+[script]
+read_verilog -formal -DFORMAL_TIMEBASE mtr_timebase.v
+prep -top mtr_timebase
+async2sync
+
+[files]
+../src/mtr_timebase.v

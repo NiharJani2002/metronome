@@ -1,0 +1,16 @@
+[options]
+mode bmc
+depth 32
+
+[engines]
+smtbmc z3
+
+[script]
+read_verilog -formal -sv mtr_timebase.v mtr_engine.v contract_top.v
+prep -top contract_top
+async2sync
+
+[files]
+../src/mtr_timebase.v
+../src/mtr_engine.v
+contract_top.v
