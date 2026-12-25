@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use Metronome or build on its ideas, please cite it."
+title: "Metronome: a protocol emulator ASIC with timing contracts"
+type: software
+authors:
+  - family-names: Jani
+    given-names: Nihar Mahesh
+    email: "niharmaheshjani@gmail.com"
+license: Apache-2.0
+date-released: 2026-12-26

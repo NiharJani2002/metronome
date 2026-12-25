@@ -1,0 +1,50 @@
+# Tiny Tapeout project information
+project:
+  title:        "Metronome: a protocol emulator with timing contracts"
+  author:       "Nihar Mahesh Jani"
+  discord:      ""
+  description:  "Four tiny engines that speak UART, SPI, I2C, USB LS, 10BASE-T TX and more, with provable timing"
+  language:     "Verilog"
+  clock_hz:     60000000
+
+  tiles: "8x4"
+
+  top_module:  "tt_um_niharjani_metronome"
+
+  source_files:
+    - "project.v"
+    - "mtr_engine.v"
+    - "mtr_timebase.v"
+    - "mtr_fifo.v"
+    - "mtr_spi.v"
+
+pinout:
+  ui[0]: "engine input 0"
+  ui[1]: "engine input 1"
+  ui[2]: "engine input 2"
+  ui[3]: "engine input 3"
+  ui[4]: "engine input 4"
+  ui[5]: "host SPI CS_n"
+  ui[6]: "host SPI SCK"
+  ui[7]: "host SPI MOSI"
+
+  uo[0]: "engine output 0"
+  uo[1]: "engine output 1"
+  uo[2]: "engine output 2"
+  uo[3]: "engine output 3"
+  uo[4]: "engine output 4"
+  uo[5]: "engine output 5"
+  uo[6]: "engine output 6"
+  uo[7]: "host SPI MISO"
+
+  uio[0]: "engine bidir 0 (USB D+, I2C SDA)"
+  uio[1]: "engine bidir 1 (USB D-, I2C SCL)"
+  uio[2]: "engine bidir 2 (1-Wire)"
+  uio[3]: "engine bidir 3"
+  uio[4]: "engine bidir 4"
+  uio[5]: "engine bidir 5"
+  uio[6]: "engine bidir 6"
+  uio[7]: "engine bidir 7"
+
+# Do not change!
+yaml_version: 6

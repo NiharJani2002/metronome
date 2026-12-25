@@ -1,0 +1,7 @@
+Metronome: a protocol emulator ASIC with timing contracts
+Copyright 2026 Nihar Mahesh Jani
+
+This product includes Metronome, created by Nihar Mahesh Jani.
+
+Some files come from the Tiny Tapeout IHP Verilog template
+(https://github.com/TinyTapeout/ttihp-verilog-template), used under the Apache License 2.0.
