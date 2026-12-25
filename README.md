@@ -1,8 +1,7 @@
-![gds](../../workflows/gds/badge.svg) ![test](../../workflows/test/badge.svg) ![verify](../../workflows/verify/badge.svg)
-
 # Metronome: run at full speed, touch pins on the beat
 
 My entry for the Jane Street protocol emulator ASIC competition. IHP CMOS5L, Tiny Tapeout 8x4.
+
 **Nihar Mahesh Jani**
 
 ## The problem I wanted to fix
