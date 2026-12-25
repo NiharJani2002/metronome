@@ -1,0 +1,28 @@
+# My extra checks on top of the Tiny Tapeout workflows. Author: Nihar Mahesh Jani.
+name: verify
+on: [push, workflow_dispatch]
+jobs:
+  verify:
+    runs-on: ubuntu-24.04   # ships yosys 0.33, which the SymbiYosys tag below matches
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update && sudo apt-get install -y iverilog yosys
+      - run: pip install -r test/requirements.txt z3-solver
+      - run: git clone --depth 1 --branch yosys-0.33 https://github.com/YosysHQ/sby ../sby
+      - run: make asm contract
+      - run: make fuzz
+      - run: make formal SBY="python3 $(realpath ../sby)/sbysrc/sby.py"
+  mutation:
+    if: github.event_name == 'workflow_dispatch'   # slow, so I start it by hand
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update && sudo apt-get install -y iverilog
+      - run: pip install -r test/requirements.txt
+      - run: make mutate
