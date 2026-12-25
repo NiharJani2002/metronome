@@ -1,0 +1,31 @@
+; SPDX-FileCopyrightText: 2026 Nihar Mahesh Jani
+; SPDX-License-Identifier: Apache-2.0
+; USB low speed, transmit a DATA packet. NRZI, bit stuffing and CRC16 are done in hardware.
+.beat 1500000              ; 1.5 Mbit/s is 40 clocks per bit at 60 MHz
+.shift lsb
+.line nrzi
+.stuff ones 6
+.crc usb16
+.pin dp uio0               ; D- is uio1, driven by the 'diff' modifier
+    set dp 0 diff          ; idle J (low speed: D+ low, D- high)
+idle:
+    wait flag 0            ; PID and payload are already in my FIFO
+    linereset 0            ; NRZI starts from J
+    crcinit
+    ldo 0x80               ; SYNC
+    out dp, 8 beat diff
+    pull
+    out dp, 8 beat diff    ; PID is not covered by the CRC
+data:
+    jmp tx more
+    jmp check
+more:
+    pull
+    out dp, 8 +crc beat diff
+    jmp data
+check:
+    outcrc dp beat diff
+    set dp 0 both beat     ; EOP: both lines low for two bit times
+    nop beat
+    set dp 0 diff beat     ; back to J
+    jmp idle

@@ -1,0 +1,26 @@
+; SPDX-FileCopyrightText: 2026 Nihar Mahesh Jani
+; SPDX-License-Identifier: Apache-2.0
+; SPI controller, mode 0. Side-set moves SCK in the same cycle as the data.
+.beat 2000000              ; two beats per SCK period, so SCK is 1 MHz
+.shift msb
+.sidepin uo0               ; SCK
+.pin mosi uo1
+.pin cs uo2
+.pin miso ui0
+    set cs 1 side 0
+idle:
+    pull
+    set cs 0 beat
+byte:
+    ldx 7
+bit:
+    out mosi beat side 0   ; falling edge: change my data
+    in miso beat side 1    ; rising edge: sample the target
+    jmp x-- bit
+    push beat side 0
+    jmp tx more            ; keep CS low while the host has more bytes
+    set cs 1 beat
+    jmp idle
+more:
+    pull
+    jmp byte

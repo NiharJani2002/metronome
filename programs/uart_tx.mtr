@@ -1,0 +1,13 @@
+; SPDX-FileCopyrightText: 2026 Nihar Mahesh Jani
+; SPDX-License-Identifier: Apache-2.0
+; UART transmitter, 8N1. I set the beat to the baud rate, so one beat is one bit.
+.beat 115200
+.shift lsb
+.pin tx uo0
+    set tx 1               ; a UART line idles high
+next:
+    pull                   ; sleep here until the host sends a byte
+    set tx 0 beat          ; start bit
+    out tx, 8 beat         ; eight data bits, LSB first
+    set tx 1 beat          ; stop bit
+    jmp next

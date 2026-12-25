@@ -1,0 +1,19 @@
+; SPDX-FileCopyrightText: 2026 Nihar Mahesh Jani
+; SPDX-License-Identifier: Apache-2.0
+; Dallas 1-Wire reset and presence detect.
+.beat 1000000              ; one beat per microsecond
+.pin dq uio2
+    set dq 1 od
+idle:
+    wait flag 2
+    ldx 7
+    set dq 0 od beat
+hold:
+    wait ticks 60
+    jmp x-- hold           ; 8 x 60 us = 480 us reset pulse
+    set dq 1 od beat
+    wait ticks 63
+    wait ticks 7           ; sample 70 us after release
+    in dq
+    push                   ; bit 7 low means a device answered
+    jmp idle

@@ -1,0 +1,11 @@
+; SPDX-FileCopyrightText: 2026 Nihar Mahesh Jani
+; SPDX-License-Identifier: Apache-2.0
+; Reverse-engineering aid: report the width of every high pulse, in clock cycles.
+.pin probe ui1
+next:
+    meas high probe
+    mov isr, th
+    push
+    mov isr, tl
+    push
+    jmp next

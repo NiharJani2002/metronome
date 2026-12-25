@@ -1,0 +1,21 @@
+; SPDX-FileCopyrightText: 2026 Nihar Mahesh Jani
+; SPDX-License-Identifier: Apache-2.0
+; SPI target, mode 0, one byte per select. The controller owns the clock, so no beat is needed.
+.shift msb
+.pin sck ui0
+.pin mosi ui1
+.pin cs ui2
+.pin miso uo1
+next:
+    pull                   ; the reply byte must be staged before I am selected
+    wait low cs
+    ldx 7
+bit:
+    out miso               ; present my bit before the rising edge
+    wait rise sck
+    in mosi
+    wait fall sck
+    jmp x-- bit
+    push
+    wait high cs
+    jmp next

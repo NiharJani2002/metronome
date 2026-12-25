@@ -1,0 +1,42 @@
+; SPDX-FileCopyrightText: 2026 Nihar Mahesh Jani
+; SPDX-License-Identifier: Apache-2.0
+; I2C controller (write), with clock stretching. Open drain means I only ever pull low.
+.beat 400000               ; 2.5 us beats: five per bit, so standard-mode timing holds
+.shift msb
+.od
+.sidepin uio1 od           ; SCL
+.pin sda uio0
+.pin scl uio1
+    set sda 1 od
+    set scl 1 od
+idle:
+    wait flag 1            ; host stages the whole transfer, then raises flag 1
+    set sda 0 od beat      ; START: SDA falls while SCL is high
+    nop beat               ; hold the START for two beats
+    set scl 0 od beat
+byte:
+    pull
+    ldx 7
+bit:
+    out sda beat           ; SCL is low, so SDA may change
+    nop beat side 1        ; release SCL
+    wait high scl          ; a slow target may still be holding it
+    nop beat
+    nop beat               ; a full high time, even after stretching
+    jmp x-- bit beat side 0
+    set sda 1 od beat      ; let go of SDA so the target can answer
+    nop beat side 1
+    wait high scl
+    nop beat
+    in sda beat            ; 0 = ACK, 1 = NACK, in bit 0 of the pushed byte
+    nop beat side 0
+    push
+    jmp tx byte
+    set sda 0 od beat      ; STOP: SDA rises while SCL is high
+    nop beat side 1
+    wait high scl
+    nop beat
+    nop beat
+    set sda 1 od beat
+    wait ticks 2           ; bus-free time before the next START
+    jmp idle

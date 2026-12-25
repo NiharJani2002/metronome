@@ -1,0 +1,16 @@
+; SPDX-FileCopyrightText: 2026 Nihar Mahesh Jani
+; SPDX-License-Identifier: Apache-2.0
+; WS2812 addressable LEDs: a protocol I did not design the chip around.
+.beat 2400000              ; three beats make one 1.25 us bit
+.shift msb
+.pin led uo3
+    set led 0
+next:
+    pull
+    ldx 7
+bit:
+    set led 1 beat
+    out led beat           ; a 0 drops here (0.42 us), a 1 stays up (0.83 us)
+    set led 0 beat
+    jmp x-- bit
+    jmp next

@@ -1,0 +1,16 @@
+; SPDX-FileCopyrightText: 2026 Nihar Mahesh Jani
+; SPDX-License-Identifier: Apache-2.0
+; UART receiver, 8N1. I re-anchor on every start bit, so clock error cannot pile up.
+.beat 115200
+.shift lsb
+.pin rx ui0
+.jmppin rx
+next:
+    wait fall rx           ; leading edge of the start bit
+    sync half              ; next beat is the middle of the start bit
+    wait ticks 1
+    in rx, 8 beat          ; sample in the middle of each data bit
+    wait ticks 1           ; middle of the stop bit
+    jmp !pin next          ; framing error: drop the byte
+    push
+    jmp next

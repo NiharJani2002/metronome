@@ -1,0 +1,17 @@
+; SPDX-FileCopyrightText: 2026 Nihar Mahesh Jani
+; SPDX-License-Identifier: Apache-2.0
+; PS/2 keyboard receive. The device supplies the clock.
+.shift lsb
+.pin kclk ui0
+.pin kdat ui1
+next:
+    wait fall kclk         ; start bit
+    ldx 7
+bit:
+    wait fall kclk
+    in kdat
+    jmp x-- bit
+    wait fall kclk         ; parity
+    wait fall kclk         ; stop
+    push
+    jmp next

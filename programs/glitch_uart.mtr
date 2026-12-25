@@ -1,0 +1,15 @@
+; SPDX-FileCopyrightText: 2026 Nihar Mahesh Jani
+; SPDX-License-Identifier: Apache-2.0
+; Fault injection: a normal UART byte with a one-clock glitch planted inside the stop bit.
+.beat 115200
+.shift lsb
+.pin tx uo0
+    set tx 1
+next:
+    pull
+    set tx 0 beat
+    out tx, 8 beat
+    set tx 1 beat          ; stop bit starts
+    set tx 0               ; 16.7 ns glitch ...
+    set tx 1               ; ... and back
+    jmp next

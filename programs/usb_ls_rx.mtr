@@ -1,0 +1,32 @@
+; SPDX-FileCopyrightText: 2026 Nihar Mahesh Jani
+; SPDX-License-Identifier: Apache-2.0
+; USB low speed, receive a DATA packet. Every D+ edge re-centres my sampling point.
+.beat 1500000
+.shift lsb
+.line nrzi
+.stuff ones 6
+.crc usb16
+.pin dp uio0
+.pin dm uio1
+.resync dp                 ; clock recovery
+idle:
+    linereset 0            ; the bus was sitting at J
+    crcinit
+    wait rise dp           ; first K of SYNC
+    sync half
+    in dp, 8 beat          ; SYNC reads back as 0x80
+    cmp 0x80
+    jmp !z idle
+    in dp, 8 beat          ; PID
+    push
+byte:
+    in dp, 8 +crc eop beat ; a whole byte, or stop early at SE0
+    jmp z done
+    push
+    jmp byte
+done:
+    jmp crcok good
+    jmp idle
+good:
+    irq 1                  ; flag 1 tells the host the CRC checked out
+    jmp idle

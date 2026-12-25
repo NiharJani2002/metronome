@@ -1,0 +1,17 @@
+; SPDX-FileCopyrightText: 2026 Nihar Mahesh Jani
+; SPDX-License-Identifier: Apache-2.0
+; 10BASE-T link pulses: a 100 ns pulse about every 16 ms, so the far end sees a partner.
+.beat 10000000
+.pin td uo0
+    set td 0 both
+again:
+    ldy 9
+outer:
+    ldx 254
+inner:
+    wait ticks 63
+    jmp x-- inner
+    jmp y-- outer
+    set td 1 beat diff
+    set td 0 beat both
+    jmp again

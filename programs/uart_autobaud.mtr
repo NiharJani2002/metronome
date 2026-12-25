@@ -1,0 +1,23 @@
+; SPDX-FileCopyrightText: 2026 Nihar Mahesh Jani
+; SPDX-License-Identifier: Apache-2.0
+; I never tell the chip the baud rate: it times the start bit of a 'U' and uses that.
+.beat 1000000              ; fastest rate I check the timing contract against
+.shift lsb
+.pin rx ui0
+.pin tx uo0
+    set tx 1
+    meas low rx            ; in 'U' (0x55) the start bit is exactly one bit wide
+    setp                   ; that width, in clock cycles, becomes my beat
+    wait ticks 10          ; let the rest of the 'U' go by
+echo:
+    wait fall rx
+    sync half
+    wait ticks 1
+    in rx, 8 beat
+    wait ticks 1
+    mov x, isr             ; bounce the byte straight back
+    mov osr, x
+    set tx 0 beat
+    out tx, 8 beat
+    set tx 1 beat
+    jmp echo

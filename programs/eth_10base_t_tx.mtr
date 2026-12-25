@@ -1,0 +1,29 @@
+; SPDX-FileCopyrightText: 2026 Nihar Mahesh Jani
+; SPDX-License-Identifier: Apache-2.0
+; 10BASE-T transmit: preamble, SFD, 60-byte frame, hardware FCS. Engine 0 only (64-byte FIFO).
+.beat 20000000             ; 3 clocks per Manchester half bit
+.shift lsb
+.line manchester
+.crc eth32
+.autopull
+.pin td uo0                ; TD- is uo1
+    set td 0 both
+frame:
+    wait flag 0            ; the whole frame is staged, so the wire never starves
+    crcinit
+    ldx 6
+preamble:
+    ldo 0x55
+    out td, 8 beat diff
+    jmp x-- preamble
+    ldo 0xd5               ; start-of-frame delimiter
+    out td, 8 beat diff
+    ldx 59
+payload:
+    out td, 8 +crc beat diff
+    jmp x-- payload        ; one free cycle of the two I am allowed
+    outcrc td beat diff    ; 32-bit FCS
+    set td 1 beat diff     ; TP_IDL: stay positive for at least 250 ns
+    wait ticks 6
+    set td 0 both
+    jmp frame
