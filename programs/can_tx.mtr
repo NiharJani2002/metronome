@@ -1,0 +1,36 @@
+; SPDX-FileCopyrightText: 2026 Nihar Mahesh Jani
+; SPDX-License-Identifier: Apache-2.0
+; CAN base frame transmit (no arbitration or ACK check). Needs an external transceiver.
+.beat 500000
+.shift msb
+.stuff same 5              ; CAN stuffs after five equal bits of either value
+.crc can15
+.pin txd uo4
+    set txd 1              ; recessive
+frame:
+    wait flag 3
+    linereset 1
+    crcinit
+    stuff on
+    pull
+    out txd, 8 +crc beat   ; SOF and ID[10:4]
+    pull
+    out txd, 8 +crc beat   ; ID[3:0], RTR, IDE, r0, DLC[3]
+    pull
+    ldx 2
+tail:
+    out txd +crc beat      ; DLC[2:0]
+    jmp x-- tail
+data:
+    jmp tx more
+    jmp check
+more:
+    pull
+    out txd, 8 +crc beat
+    jmp data
+check:
+    outcrc txd beat
+    stuff off              ; the trailer is never stuffed
+    set txd 1 beat
+    wait ticks 12          ; CRC delimiter, ACK, EOF
+    jmp frame
