@@ -1,0 +1,35 @@
+; SPDX-FileCopyrightText: 2026 Nihar Mahesh Jani
+; SPDX-License-Identifier: Apache-2.0
+; 10BASE-T receive (experimental): 6 samples per bit, Manchester decoded by the program itself.
+; RD+ and RD- come from an external receiver; both low means the line is idle.
+.shift lsb
+.autopush
+.crc eth32
+.pin rx ui0
+.pin rxn ui1
+.jmppin rx
+frame:
+    crcinit
+hunt:                      ; preamble bits alternate, so every edge here is a mid-bit edge
+    wait edge rx           ; the level right after a mid-bit edge IS the bit
+    jmp !pin hunt
+    nop                    ; three cycles of blindness skips a between-bits edge
+    nop
+    nop
+    wait edge rx
+    jmp !pin hunt          ; two 1s in a row only happens at the start-of-frame delimiter
+    nop
+    nop
+    nop
+body:
+    wait edge rx
+    in rx +crc eop         ; eop: both lines low ends the frame
+    jmp z done
+    nop
+    jmp body
+done:
+    jmp crcok good
+    jmp frame
+good:
+    irq 1                  ; flag 1: a whole frame with a correct FCS is in my FIFO
+    jmp frame
