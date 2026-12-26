@@ -1,0 +1,17 @@
+# Author: Nihar Mahesh Jani.
+[options]
+mode prove
+depth 3
+
+[engines]
+smtbmc z3
+
+[script]
+read_verilog -formal -sv mtr_timebase.v mtr_engine_nx.v pc_next_top.v
+prep -top pc_next_top
+async2sync
+
+[files]
+../../src/mtr_timebase.v
+../src/mtr_engine_nx.v
+pc_next_top.v

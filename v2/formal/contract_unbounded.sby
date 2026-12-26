@@ -1,0 +1,41 @@
+# Author: Nihar Mahesh Jani. "old_rule" must fail: it shows the hole in the v1 checker.
+[tasks]
+proof
+old_rule
+cover
+
+[options]
+proof: mode prove
+proof: depth 4
+old_rule: mode bmc
+old_rule: depth 24
+old_rule: expect fail
+cover: mode cover
+cover: depth 40
+
+[engines]
+smtbmc z3
+
+[script]
+proof: read_verilog -formal -sv mtr_timebase.v mtr_engine.v contract_unbounded_top.v
+cover: read_verilog -formal -sv mtr_timebase.v mtr_engine.v contract_unbounded_top.v
+old_rule: read_verilog -formal -sv -DOLD_RULE mtr_timebase.v mtr_engine.v contract_unbounded_top.v
+hierarchy -top contract_unbounded_top
+proc -noopt
+flatten
+cd contract_unbounded_top
+connect -nomap -nounset -set f_armed dut.armed
+connect -nomap -nounset -set f_retire dut.retire
+connect -nomap -nounset -set f_starve dut.starve
+connect -nomap -nounset -set f_resync dut.resync_en
+connect -nomap -nounset -set f_acc dut.u_tb.acc
+connect -nomap -nounset -set f_period dut.period
+connect -nomap -nounset -set f_t dut.t
+cd ..
+prep -top contract_unbounded_top
+async2sync
+
+[files]
+../../src/mtr_timebase.v
+../../src/mtr_engine.v
+contract_unbounded_top.v

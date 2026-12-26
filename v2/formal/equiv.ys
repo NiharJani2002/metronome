@@ -1,0 +1,16 @@
+# Author: Nihar Mahesh Jani. Register-by-register proof that the derived engine equals the original.
+read_verilog -sv src/mtr_timebase.v src/mtr_engine.v v2/src/mtr_engine_nx.v
+chparam -set AW 6 mtr_engine mtr_engine_nx
+hierarchy -check
+proc
+flatten
+opt_clean
+delete mtr_engine_nx/o:pc_next
+rename mtr_engine gold
+rename mtr_engine_nx gate
+equiv_make gold gate equiv
+hierarchy -top equiv
+async2sync
+equiv_simple -seq 2
+equiv_induct -seq 2
+equiv_status -assert
