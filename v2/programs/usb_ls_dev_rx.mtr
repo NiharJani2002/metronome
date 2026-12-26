@@ -1,0 +1,34 @@
+; SPDX-FileCopyrightText: 2026 Nihar Mahesh Jani
+; SPDX-License-Identifier: Apache-2.0
+; USB low-speed device, receive half. Runs on engine 0; usb_ls_dev_ack.mtr answers on engine 1.
+.beat 1500000
+.shift lsb
+.line nrzi
+.stuff ones 6
+.crc usb16
+.pin dp uio0
+.pin dm uio1
+.resync dp
+idle:
+    linereset 0
+    crcinit
+    wait rise dp           ; first K of SYNC
+    sync half
+    in dp, 8 beat
+    cmp 0x80
+    jmp !z idle
+    in dp, 8 beat          ; PID
+    push
+byte:
+    in dp, 8 +crc eop beat
+    jmp z done
+    push
+    jmp byte
+done:
+    jmp crcok good
+    jmp idle               ; a bad packet gets silence, which tells the host to retry
+good:
+    irq 0                  ; ask engine 1 to send the ACK
+    wait flag 2            ; stay deaf until it has released the bus
+    irq 1                  ; flag 1: tell my own host there is a packet to read
+    jmp idle

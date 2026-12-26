@@ -1,0 +1,27 @@
+; SPDX-FileCopyrightText: 2026 Nihar Mahesh Jani
+; SPDX-License-Identifier: Apache-2.0
+; USB low-speed handshake turnaround: engine 0 raises flag 0, this engine replies with ACK.
+.beat 1500000
+.shift lsb
+.line nrzi
+.stuff ones 6
+.pin dp uio0
+.pin dm uio1
+next:
+    wait flag 0
+    wait high dm           ; the end-of-packet is over once the bus is back at J
+    linereset 0
+    sync                   ; count bit times from here
+    wait ticks 1
+    set dp 0 diff beat     ; take the bus without changing it (still J)
+    ldo 0x80
+    out dp, 8 beat diff    ; SYNC
+    ldo 0xd2
+    out dp, 8 beat diff    ; ACK
+    set dp 0 both beat     ; EOP: two bit times of SE0
+    nop beat
+    set dp 0 diff beat     ; J
+    set dp 1 od beat       ; let go of both lines
+    set dm 1 od
+    irq 2                  ; the receiver may listen again
+    jmp next
