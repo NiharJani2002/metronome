@@ -1,7 +1,9 @@
 # What v2 adds
 
-**Nihar Mahesh Jani.** Everything here is new files under `v2/`, built on my v1 engine without
-editing it. The same AI disclosure as v1 applies (`docs/AI_USAGE.md`).
+**Nihar Mahesh Jani.** 
+
+Everything here is new files under `v2/`, built on my v1 engine without
+editing it. 
 
 ## A timing rule proven for all time, and two holes it exposed
 
